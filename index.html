@@ -32,11 +32,14 @@ nav button[aria-pressed=false],.fn button[aria-pressed=false]{background:transpa
 </style>
 <header><div class="w"><img src="logo.jpg" alt="LEMA" width="640" height="410"><div><h1 id="tit">Entrar</h1><p class="soft" id="sub">Sistema da LEMA</p></div><button class="sec" id="sair" style="margin-left:auto" hidden>Sair</button></div></header>
 <div class="demo" id="off" hidden><div class="w">Sem internet. As mudanças do Master precisam de conexão.</div></div>
-<div class="w" id="nv" hidden><nav aria-label="Partes da tela"><button data-tab="chaves" aria-pressed="true">Chaves</button><button data-tab="usuarios" aria-pressed="false">Usuários</button><button data-tab="historico" aria-pressed="false">Histórico</button></nav></div>
+<div class="w" id="nv" hidden><nav aria-label="Partes da tela"><button data-tab="chaves" aria-pressed="true">Chaves</button><button data-tab="usuarios" aria-pressed="false">Usuários</button><button data-tab="historico" aria-pressed="false">Histórico</button><button id="irV" aria-pressed="false">Vendas</button></nav></div>
 <main class="w">
 <style>.cx{background:var(--card);border-radius:14px;padding:20px;max-width:440px;margin:20px auto;display:grid;gap:14px}.cx label{display:grid;gap:4px;font-weight:600}.msg{background:var(--in);border:1px solid var(--y);border-radius:10px;padding:10px 14px}.lst{list-style:none;padding:0;margin:0;display:grid;gap:10px}.lst li{background:var(--in);border-radius:10px;padding:12px 14px;font-weight:600}</style>
 <section id="espera" class="cx"><p>Carregando...</p></section>
 <section id="entrar" hidden><form class="cx" id="fe" novalidate><label>E-mail<input id="email" type="email" autocomplete="username" autocapitalize="none"></label><label>Senha<input id="senha" type="password" autocomplete="current-password"></label><p class="msg" id="em" role="alert" hidden></p><button>Entrar</button><button type="button" class="sec" id="prim">Primeiro acesso ou esqueci a senha</button><p class="soft">No primeiro acesso, digite só o e-mail e toque no botão acima. Você recebe um link para criar a sua senha. Veja também a caixa de spam.</p></form></section>
+<style>#vendas .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-block:14px}.big{display:grid;gap:6px;text-align:left;padding:18px;border-radius:14px}.big b{font-size:20px}.vt{align-items:center;margin-top:16px}.cxl,.it{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px;margin-block:14px}.it{margin:0;align-content:start}.its{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}.cxl label,.it label,.add{display:grid;gap:4px;font-weight:600}.add{margin-block:14px;max-width:560px}.duo,.grd{display:grid;grid-template-columns:1fr 1fr;gap:12px}.up{text-transform:uppercase}.tot{font-size:22px;margin-block:14px}.ruim{color:#ffb4ab;font-weight:600}#vendas .bar{margin-top:14px}select:disabled,input:disabled{opacity:.7}.wa{background:var(--y);color:var(--dk);font-weight:600;border-radius:10px;padding:11px 16px;text-decoration:none}
+@media print{body{background:#fff;color:#000}body *{visibility:hidden}#folha,#folha *{visibility:visible;color:#000!important;background:#fff!important}#folha{position:absolute;inset:0 0 auto}.np,.np *{display:none!important}.it,.cxl{border:1px solid #777;break-inside:avoid}}</style>
+<section id="vendas" hidden></section>
 <section id="inicio" hidden><div class="cx" id="ini"></div></section>
 <div id="master" hidden>
 <style>
@@ -83,6 +86,7 @@ dialog .bar{margin:4px 0 0}#erro{background:#b3261e;padding:8px 12px;border-radi
 <div id="campos" style="display:grid;gap:14px"><label>Nome<input id="nome" autocomplete="off"></label><label>E-mail<input id="mail" type="email" autocomplete="off" autocapitalize="none"></label><label>Celular<input id="cel" inputmode="numeric" autocomplete="off" placeholder="(62) 99999-9999"></label><label id="lf">Função<select id="func"></select></label></div>
 <p id="erro" role="alert" hidden></p><div class="bar"><button id="ok"></button><button type="button" class="sec" id="canc">Cancelar</button></div></form></dialog>
 <script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="vendas.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -143,11 +147,13 @@ const ck=n=>db.doc('chaves/'+ID(n)),us=id=>db.doc('usuarios/'+id);
 const senhaTemp=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(36)).join('')+'aA1!';
 // Cria o login numa conexão separada, para não derrubar a sessão do Master.
 const criarLogin=async mail=>{const a=firebase.initializeApp(CFG,'novo'+Date.now());try{const c=await a.auth().createUserWithEmailAndPassword(mail,senhaTemp());await a.auth().signOut();return c.user.uid}finally{a.delete()}};
-const mostra=q=>['espera','entrar','inicio','master'].forEach(x=>$(x).hidden=x!=q);
+const mostra=q=>['espera','entrar','inicio','master','vendas'].forEach(x=>$(x).hidden=x!=q);
 const cab=(t,s,sair)=>{$('tit').textContent=t;$('sub').textContent=s;$('sair').hidden=!sair;$('nv').hidden=t!='Master'};
+Object.assign(window.LEMA,{db,FV,aviso:t=>aviso(t),erro,esc});
+const LIG=['Clientes','Cotação','Pedidos','Faturamento'];const todas={p:()=>'S',k:'M'};
 const desenhar=()=>{
  if(FN.some(n=>!S.k[n]))return;
- document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.tab==tab;b.setAttribute('aria-pressed',on);$(b.dataset.tab).hidden=!on});
+ document.querySelectorAll('nav button[data-tab]').forEach(b=>{const on=b.dataset.tab==tab;b.setAttribute('aria-pressed',on);$(b.dataset.tab).hidden=!on});
  $('fn').innerHTML=FN.map((n,i)=>`<button data-f="${i}" aria-pressed="${i==f}">${n}</button>`).join('');
  const ms=[...new Set(P.map(p=>p[1]))],lig=P.filter(p=>p[4]!='M'&&S.k[FN[f]][p[0]]!='N');
  $('seeT').textContent=`${FN[f]}: ${lig.length} ${lig.length==1?'chave ligada':'chaves ligadas'}. Botões que aparecem na tela:`;
@@ -168,7 +174,7 @@ const novoUsuario=async(fu,bloquear)=>{const d=lerForm();if(!d)return;if(!naviga
  if(!ok)return falha('O login foi criado, mas o cadastro não foi gravado. Me avise antes de tentar de novo.');
  try{await au.sendPasswordResetEmail(d.email);aviso(`${d.nome} criado. O link para criar a senha foi para ${d.email}`)}catch(e){aviso(`${d.nome} criado, mas o link não saiu. Toque em Enviar link de senha.`)}return true};
 $('func').innerHTML=FN.map(n=>`<option>${n}</option>`).join('');
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;desenhar()}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='irV'){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x==b));mostra('vendas');return LEMA.vendas.abrir({...todas,uid:au.currentUser.uid,nome:'LEONARDO'})}mostra('master');$('irV').setAttribute('aria-pressed',false);tab=b.dataset.tab;desenhar()};
 $('fn').onclick=e=>{const b=e.target.closest('button');if(b){f=+b.dataset.f;desenhar();$('fn').children[f].focus()}};
 $('mods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v}=b.dataset,p=P.find(x=>x[0]==k),n=FN[f],a=S.k[n][k]||'N';if(a==v)return;
  const faz=()=>mudar(`${n}: "${p[2]}" mudou de ${TX[a]} para ${TX[v]}`,b=>b.update(ck(n),{[k]:v}),b=>b.update(ck(n),{[k]:a}));
@@ -197,11 +203,11 @@ const abrirMaster=async()=>{cab('Master','Só você altera as chaves',true);
  fim.push(db.collection('chaves').onSnapshot(q=>{q.forEach(d=>S.k[NM(d.id)]=d.data());desenhar()},x),
  db.collection('usuarios').onSnapshot(q=>{S.u=q.docs.map(d=>{const u=d.data();return{id:d.id,nome:u.nome,mail:u.email,cel:u.cel,f:NM(u.funcao),on:u.ativo}}).sort((a,b)=>b.on-a.on||a.nome.localeCompare(b.nome));desenhar()},x),
  db.collection('historico').orderBy('em','desc').limit(100).onSnapshot(q=>{S.log=q.docs.map(d=>{const h=d.data({serverTimestamps:'estimate'});return{x:h.oque,n:h.nome,t:h.em.toDate().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}});desenhar()},x))};
-const abrirPessoa=u=>{let k=null,eu=null,p=null;const ver=()=>{if(!eu)return;cab(eu.nome,NM(eu.funcao),true);if(!eu.ativo)return cartao('<h2>Acesso bloqueado</h2><p>Fale com o Leonardo para liberar o seu acesso.</p>');if(!k)return;
-  const ms=[...new Set(P.filter(p=>p[4]!='M'&&(k[p[0]]||'N')!='N').map(p=>p[1]))];cartao(`<h2>Bem-vindo</h2><p>Seu acesso está funcionando. Estas são as partes liberadas para você:</p><ul class="lst">${ms.map(m=>`<li>${m}</li>`).join('')||'<li>Nenhuma por enquanto</li>'}</ul><p class="soft">Elas serão ligadas aqui uma por vez. Até lá, continue nos programas de hoje.</p>`)};
+const abrirPessoa=u=>{let k=null,eu=null,p=null;const ver=()=>{if(!eu)return;cab(eu.nome,NM(eu.funcao),true);if(!eu.ativo)return LEMA.vendas.fechar(),cartao('<h2>Acesso bloqueado</h2><p>Fale com o Leonardo para liberar o seu acesso.</p>');if(!k)return;
+  const ms=[...new Set(P.filter(p=>p[4]!='M'&&(k[p[0]]||'N')!='N').map(p=>p[1]))];mostra('vendas');LEMA.vendas.abrir({uid:u.uid,nome:eu.nome,k,p:x=>k[x]||'N',breve:ms.filter(m=>!LIG.includes(m)).join(', ')})};
  const sem=()=>{cab('Sem cadastro','',true);cartao('<p>Este e-mail não está liberado no sistema. Fale com o Leonardo.</p>')};
  fim.push(us(u.uid).onSnapshot(d=>{if(!d.exists)return sem();eu=d.data();if(p){p();p=null}if(eu.ativo){k=null;p=db.doc('chaves/'+eu.funcao).onSnapshot(c=>{k=c.data()||{};ver()},()=>{})}ver()},sem),()=>p&&p())};
-au.onAuthStateChanged(async u=>{fim.forEach(x=>x());fim=[];if(!u){cab('Entrar','Sistema da LEMA',false);return mostra('entrar')}
+au.onAuthStateChanged(async u=>{fim.forEach(x=>x());fim=[];LEMA.vendas.fechar();if(!u){cab('Entrar','Sistema da LEMA',false);return mostra('entrar')}
  if(u.email==MASTER){await u.reload().catch(()=>{});u=au.currentUser;if(!u.emailVerified){cab('Confirmar e-mail','',true);cartao('<p>Falta confirmar que este e-mail é seu.</p><button id="conf">Enviar confirmação</button><p class="soft">Depois de abrir o link, saia e entre de novo.</p>');$('conf').onclick=async()=>{try{await u.sendEmailVerification();aviso('Confirmação enviada')}catch(e){aviso(erro(e))}};return}await u.getIdToken(true).catch(()=>{});return abrirMaster()}
  abrirPessoa(u)});
 }
