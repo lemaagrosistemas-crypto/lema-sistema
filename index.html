@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEMA Sistema</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;1,900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14351d;--card:#1f4d2b;--in:#0f2a17;--line:#4c7a58;--soft:#d5e7d9;--y:#e8b02a;--ink:#fff;--dk:#1b1404}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:800}p{margin:0}
+.w{max-width:1200px;margin:0 auto;padding:0 16px}
+button{font:600 16px/1.2 Archivo,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--y);background:var(--y);color:var(--dk);cursor:pointer}
+button.sec{background:transparent;color:#fff;border-color:var(--line)}
+input,select{font:16px Archivo,system-ui,sans-serif;width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:#fff}
+#nome{text-transform:uppercase}a{color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.soft{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header .w{display:flex;align-items:center;gap:20px;padding-block:20px 16px}
+header img{height:clamp(76px,17vw,116px);width:auto;display:block}
+header h1{font-size:clamp(32px,7vw,50px);font-style:italic;font-weight:900;color:#e6e3d8}
+.demo{background:var(--y);color:var(--dk);font-weight:600;font-size:14px;padding:8px 0}
+nav{display:flex;gap:8px;padding-block:16px}
+nav button{flex:1;padding-inline:6px}
+nav button[aria-pressed=false],.fn button[aria-pressed=false]{background:transparent;color:#fff;border-color:var(--line)}
+</style>
+<header><div class="w"><img src="logo.jpg" alt="LEMA" width="640" height="410"><div><h1 id="tit">Entrar</h1><p class="soft" id="sub">Sistema da LEMA</p></div><button class="sec" id="sair" style="margin-left:auto" hidden>Sair</button></div></header>
+<div class="demo" id="off" hidden><div class="w">Sem internet. As mudanças do Master precisam de conexão.</div></div>
+<div class="w" id="nv" hidden><nav aria-label="Partes da tela"><button data-tab="chaves" aria-pressed="true">Chaves</button><button data-tab="usuarios" aria-pressed="false">Usuários</button><button data-tab="historico" aria-pressed="false">Histórico</button></nav></div>
+<main class="w">
+<style>.cx{background:var(--card);border-radius:14px;padding:20px;max-width:440px;margin:20px auto;display:grid;gap:14px}.cx label{display:grid;gap:4px;font-weight:600}.msg{background:var(--in);border:1px solid var(--y);border-radius:10px;padding:10px 14px}.lst{list-style:none;padding:0;margin:0;display:grid;gap:10px}.lst li{background:var(--in);border-radius:10px;padding:12px 14px;font-weight:600}</style>
+<section id="espera" class="cx"><p>Carregando...</p></section>
+<section id="entrar" hidden><form class="cx" id="fe" novalidate><label>E-mail<input id="email" type="email" autocomplete="username" autocapitalize="none"></label><label>Senha<input id="senha" type="password" autocomplete="current-password"></label><p class="msg" id="em" role="alert" hidden></p><button>Entrar</button><button type="button" class="sec" id="prim">Primeiro acesso ou esqueci a senha</button><p class="soft">No primeiro acesso, digite só o e-mail e toque no botão acima. Você recebe um link para criar a sua senha. Veja também a caixa de spam.</p></form></section>
+<section id="inicio" hidden><div class="cx" id="ini"></div></section>
+<div id="master" hidden>
+<style>
+main{padding-bottom:110px}
+.fn{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:16px}.fn button{padding-inline:4px;font-size:15px}
+.see{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px;display:grid;gap:12px}
+.see h2{font-size:20px}.see ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.see li{background:var(--in);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600}
+.see button{justify-self:start}
+#mods{columns:2 460px;column-gap:16px}
+.mod{break-inside:avoid;background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
+.mod h3{font-size:20px;margin-bottom:4px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding-block:12px;border-top:1px solid #3a6846}
+.p b{display:block;line-height:1.3}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--in)}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--soft);padding:8px 12px;font-size:15px;min-width:54px}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]{background:#5d7a65;color:#fff}
+.seg button[data-v=S][aria-pressed=true]{background:var(--y);color:var(--dk)}
+.seg button[data-v=D][aria-pressed=true]{background:#e6e3d8;color:var(--dk)}
+.lock{font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+@media(max-width:560px){.p.tri{grid-template-columns:1fr}.p.tri .seg button{flex:1}}
+</style>
+<section id="chaves"><div class="fn" id="fn" aria-label="Escolha a função"></div>
+<div class="see"><h2 id="seeT"></h2><ul id="seeL"></ul><button id="padrao">Voltar ao combinado</button></div>
+<div id="mods"></div></section>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.u{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.u h3{font-size:19px;overflow-wrap:anywhere}.u.bl{background:var(--in);border:1px solid var(--line)}
+.tag{justify-self:start;font-size:14px;font-weight:600;border-radius:8px;padding:4px 10px;background:#e6e3d8;color:var(--dk)}.bl .tag{background:#b3261e;color:#fff}
+#log{list-style:none;margin:0;padding:0;display:grid;gap:10px}#log li{background:var(--card);border-radius:12px;padding:12px 16px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:#fff;padding:22px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(5,18,9,.8)}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:600}
+dialog .bar{margin:4px 0 0}#erro{background:#b3261e;padding:8px 12px;border-radius:8px}
+#av{position:fixed;inset:auto 16px 16px;margin:auto;max-width:560px;background:var(--card);border:1px solid var(--y);border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 6px 24px #0008}#av button{flex:none}
+</style>
+<section id="usuarios" hidden><div class="bar"><button id="novo">Novo usuário</button><button id="trocar">Trocar gestor</button></div><div id="lista"></div></section>
+<section id="historico" hidden><ul id="log"></ul></section>
+</div></main>
+<div id="av" role="status" hidden><span id="avT"></span><button id="desf">Desfazer</button></div>
+<dialog id="dlg" aria-labelledby="dT"><form id="frm" novalidate><h2 id="dT"></h2><p id="dP"></p>
+<div id="campos" style="display:grid;gap:14px"><label>Nome<input id="nome" autocomplete="off"></label><label>E-mail<input id="mail" type="email" autocomplete="off" autocapitalize="none"></label><label>Celular<input id="cel" inputmode="numeric" autocomplete="off" placeholder="(62) 99999-9999"></label><label id="lf">Função<select id="func"></select></label></div>
+<p id="erro" role="alert" hidden></p><div class="bar"><button id="ok"></button><button type="button" class="sec" id="canc">Cancelar</button></div></form></dialog>
+<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FN=['Vendedor','Faturamento','Compras','Depósito','Financeiro','Gestor'];
+// chave, módulo, permissão, regra, padrão por função na ordem de FN (N não, D só os dele, S sim), M = só o Master
+const P=[
+['cliCad','Clientes','Cadastrar e alterar clientes e fazendas','Cada vendedor vê só os clientes que ele cadastrou.','DNNNNS'],
+['cliResp','Clientes','Trocar o vendedor responsável','','NNNNNS'],
+['cliInd','Clientes','Ver hectares, potencial e compras','','NNNNNS'],
+['cliNota','Clientes','Ver os dados do cliente para a nota','O faturamento vê só dentro do pedido aprovado.','DSNNSS'],
+['visFaz','Visitas','Agendar visita, rota do dia e relatório','','DNNNNS'],
+['visEq','Visitas','Ver visitas e localização de toda a equipe','','NNNNNS'],
+['cotFaz','Cotação','Fazer cotação e alterar volume','','DNNNNS'],
+['cotDesc','Cotação','Dar desconto até o limite','','DNNNNS'],
+['cotLib','Cotação','Liberar desconto acima do limite','Fica gravado quem liberou.','NNNNNS'],
+['preco','Cotação','Alterar preços, prazos e juros','','NNNNNS'],
+['custo','Cotação','Ver o custo de compra','','NNSNNS'],
+['margem','Cotação','Ver a margem','','NNNNNS'],
+['pedGer','Pedidos','Gerar pedido depois que o produtor aprova','','DNNNNS'],
+['pedApr','Pedidos','Aprovar ou recusar pedido','Sem aprovação, não vai para o faturamento.','NNNNNS'],
+['pedVer','Pedidos','Ver pedido aprovado, com preço e prazo','','DSNNNS'],
+['pedDev','Pedidos','Devolver pedido com erro','','NSNNNS'],
+['pedCor','Pedidos','Corrigir pedido já aprovado','Pedido faturado não pode ser alterado.','NNNNNS'],
+['fatMar','Faturamento','Marcar pedido como faturado','Total ou parcial.','NSNNNS'],
+['fatRec','Faturamento','Emitir o receituário agronômico','Assinado pelo profissional habilitado.','NSNNNS'],
+['fatVer','Faturamento','Ver se o pedido já foi faturado','','DSNSSS'],
+['comCot','Compras','Cotar com fornecedores e montar a compra','','NNSNNS'],
+['comNf','Compras','Importar as notas de entrada','','NNSNNS'],
+['estVer','Estoque','Ver o saldo de estoque','Só a quantidade, sem custo.','SSSSNS'],
+['estSep','Estoque','Separar carga e imprimir a separação','','NNNSNS'],
+['estPos','Estoque','Registrar a posição dos paletes','','NNNSNS'],
+['estCor','Estoque','Corrigir o estoque à mão','Fica gravado quem corrigiu.','NNNNNS'],
+['barFaz','Barter','Montar trocas de barter','','DNNNNS'],
+['barPre','Barter','Alterar os preços do barter','','NNNNNS'],
+['finVer','Financeiro','Ver contas a pagar e a receber','','NNNNSS'],
+['finLan','Financeiro','Lançar contas e preparar pagamentos','','NNNNSN'],
+['finBai','Financeiro','Dar baixa em conta paga ou recebida','','NNNNSN'],
+['finApr','Financeiro','Aprovar pagamento','Feito no aplicativo do banco.','M'],
+['gesPai','Gestão','Ver o painel de vendas e metas','','NNNNNS'],
+['gesUsu','Gestão','Criar usuários e liberar acessos','','M'],
+['gesCha','Gestão','Ligar e desligar as chaves','','M'],
+['gesTro','Gestão','Bloquear ou trocar o gestor','','M']];
+const SENS={custo:'ver o custo de compra',margem:'ver a margem',preco:'alterar os preços',barPre:'alterar os preços do barter',pedApr:'aprovar pedidos',cotLib:'liberar desconto acima do limite'};
+const TX={N:'Não',D:'Só os dele',S:'Sim'},ID=n=>n=='Depósito'?'Deposito':n,NM=i=>i=='Deposito'?'Depósito':i;
+const MASTER='celcarro176@gmail.com';
+const CFG={apiKey:'AIzaSyCfiFNh0V_MUl7n0r0w4fQtaVd_2kklCQ4',authDomain:'lema-sistema.firebaseapp.com',projectId:'lema-sistema',storageBucket:'lema-sistema.firebasestorage.app',messagingSenderId:'120157400219',appId:'1:120157400219:web:9bf5e5e0717df4df0bea3e'};
+firebase.initializeApp(CFG);const au=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;au.languageCode='pt-BR';
+db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+const padrao=i=>Object.fromEntries(P.filter(p=>p[4]!='M').map(p=>[p[0],p[4][i]]));
+let S={k:{},u:[],log:[]},f=5,tab='chaves',desfaz=null,acao=null,tm,fim=[],ocup=false;
+const ERR={'auth/invalid-email':'Confira o e-mail digitado.','auth/invalid-credential':'E-mail ou senha não conferem.','auth/wrong-password':'E-mail ou senha não conferem.','auth/user-not-found':'E-mail ou senha não conferem.','auth/missing-password':'Digite a senha.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet. Tente de novo quando o sinal voltar.','auth/email-already-in-use':'Esse e-mail já tem cadastro no sistema.','permission-denied':'A base não autorizou esta ação.','unavailable':'Sem internet. Tente de novo quando o sinal voltar.'};
+const erro=e=>ERR[e.code]||'Não deu certo. Tente de novo. ('+(e.code||e.message)+')';
+const aviso=(t,d)=>{desfaz=d||null;$('avT').textContent=t;$('desf').hidden=!d;$('av').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('av').hidden=true,9000)};
+// Grava a mudança e o histórico juntos: ou vão os dois, ou nenhum.
+const mudar=async(txt,ops,volta)=>{if(!navigator.onLine)return aviso(ERR.unavailable),false;const b=db.batch();ops(b);b.set(db.collection('historico').doc(),{por:au.currentUser.uid,nome:'LEONARDO',oque:txt,em:FV.serverTimestamp()});
+ try{await b.commit();aviso(txt,volta&&(()=>mudar('Desfeito: '+txt,volta)));return true}catch(e){aviso(erro(e));return false}};
+const ck=n=>db.doc('chaves/'+ID(n)),us=id=>db.doc('usuarios/'+id);
+const senhaTemp=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(36)).join('')+'aA1!';
+// Cria o login numa conexão separada, para não derrubar a sessão do Master.
+const criarLogin=async mail=>{const a=firebase.initializeApp(CFG,'novo'+Date.now());try{const c=await a.auth().createUserWithEmailAndPassword(mail,senhaTemp());await a.auth().signOut();return c.user.uid}finally{a.delete()}};
+const mostra=q=>['espera','entrar','inicio','master'].forEach(x=>$(x).hidden=x!=q);
+const cab=(t,s,sair)=>{$('tit').textContent=t;$('sub').textContent=s;$('sair').hidden=!sair;$('nv').hidden=t!='Master'};
+const desenhar=()=>{
+ if(FN.some(n=>!S.k[n]))return;
+ document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.tab==tab;b.setAttribute('aria-pressed',on);$(b.dataset.tab).hidden=!on});
+ $('fn').innerHTML=FN.map((n,i)=>`<button data-f="${i}" aria-pressed="${i==f}">${n}</button>`).join('');
+ const ms=[...new Set(P.map(p=>p[1]))],lig=P.filter(p=>p[4]!='M'&&S.k[FN[f]][p[0]]!='N');
+ $('seeT').textContent=`${FN[f]}: ${lig.length} ${lig.length==1?'chave ligada':'chaves ligadas'}. Botões que aparecem na tela:`;
+ $('seeL').innerHTML=ms.filter(m=>lig.some(p=>p[1]==m)).map(m=>`<li>${m}</li>`).join('')||'<li>Nenhum</li>';
+ $('padrao').hidden=P.every(p=>p[4]=='M'||S.k[FN[f]][p[0]]==p[4][f]);
+ $('mods').innerHTML=ms.map(m=>`<div class="mod"><h3>${m}</h3>${P.filter(p=>p[1]==m).map(p=>{
+  const M=p[4]=='M',v=M?'':S.k[FN[f]][p[0]]||'N',tri=!M&&f==0&&p[4][0]=='D';
+  return `<div class="p${tri?' tri':''}"><div><b>${p[2]}</b>${p[3]?`<span class="soft">${p[3]}</span>`:''}</div>${M?'<span class="lock">Só o Master</span>':`<div class="seg" role="group" aria-label="${p[2]}">${(tri?['N','D','S']:['N','S']).map(o=>`<button data-k="${p[0]}" data-v="${o}" aria-pressed="${o==v}">${TX[o]}</button>`).join('')}</div>`}</div>`}).join('')}</div>`).join('');
+ $('trocar').textContent=S.u.some(u=>u.f=='Gestor'&&u.on)?'Trocar gestor':'Colocar novo gestor';
+ $('lista').innerHTML='<div class="u"><h3>LEONARDO</h3><span class="tag">Master</span><span class="soft">Ninguém bloqueia nem altera este acesso.</span></div>'+S.u.map(u=>`<div class="u${u.on?'':' bl'}"><h3>${esc(u.nome)}</h3><span class="tag">${u.on?esc(u.f):esc(u.f)+' bloqueado'}</span><span class="soft">${esc(u.cel)}<br>${esc(u.mail)}</span><button data-u="${esc(u.id)}"${u.on?'':' class="sec"'}>${u.on?'Bloquear acesso':'Desbloquear'}</button>${u.on?`<button class="sec" data-l="${esc(u.mail)}">Enviar link de senha</button>`:''}</div>`).join('');
+ $('log').innerHTML=S.log.map(l=>`<li><b>${esc(l.x)}</b><br><span class="soft">${esc(l.t)}, por ${esc(l.n)}</span></li>`).join('')||'<li>Nada mudou ainda. Cada chave, bloqueio ou troca que você fizer aparece aqui, com data e hora.</li>';
+};
+const abrir=(t,p,ok,campos,comFn,fn)=>{$('dT').textContent=t;$('dP').textContent=p;$('dP').hidden=!p;$('ok').textContent=ok;$('campos').hidden=!campos;$('lf').hidden=!comFn;['nome','cel','mail'].forEach(i=>$(i).value='');$('erro').hidden=true;acao=fn;$('dlg').showModal()};
+const falha=t=>{$('erro').textContent=t;$('erro').hidden=false};
+const lerForm=()=>{const n=$('nome').value.trim().toUpperCase(),m=$('mail').value.trim().toLowerCase(),c=$('cel').value,e=!n?'Digite o nome.':!/^\S+@\S+\.\S+$/.test(m)?'Digite um e-mail válido.':m==MASTER?'Esse e-mail é do Master. Use outro.':c.replace(/\D/g,'').length<11?'Digite o celular completo, com DDD.':S.u.some(u=>u.mail==m)?'Esse e-mail já está na lista de usuários.':'';if(e){falha(e);return null}return{nome:n,email:m,cel:c}};
+const novoUsuario=async(fu,bloquear)=>{const d=lerForm();if(!d)return;if(!navigator.onLine)return falha(ERR.unavailable);let id;try{id=await criarLogin(d.email)}catch(e){return falha(erro(e))}
+ const ok=await mudar(bloquear.length?`Gestor trocado: ${bloquear.map(u=>u.nome).join(' e ')} bloqueado, ${d.nome} no lugar`:`${d.nome} criado como ${fu}`,b=>{bloquear.forEach(u=>b.update(us(u.id),{ativo:false}));b.set(us(id),{...d,funcao:ID(fu),ativo:true,criadoEm:FV.serverTimestamp()})});
+ if(!ok)return falha('O login foi criado, mas o cadastro não foi gravado. Me avise antes de tentar de novo.');
+ try{await au.sendPasswordResetEmail(d.email);aviso(`${d.nome} criado. O link para criar a senha foi para ${d.email}`)}catch(e){aviso(`${d.nome} criado, mas o link não saiu. Toque em Enviar link de senha.`)}return true};
+$('func').innerHTML=FN.map(n=>`<option>${n}</option>`).join('');
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;desenhar()}};
+$('fn').onclick=e=>{const b=e.target.closest('button');if(b){f=+b.dataset.f;desenhar();$('fn').children[f].focus()}};
+$('mods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v}=b.dataset,p=P.find(x=>x[0]==k),n=FN[f],a=S.k[n][k]||'N';if(a==v)return;
+ const faz=()=>mudar(`${n}: "${p[2]}" mudou de ${TX[a]} para ${TX[v]}`,b=>b.update(ck(n),{[k]:v}),b=>b.update(ck(n),{[k]:a}));
+ if(v=='S'&&SENS[k]&&n!='Gestor')abrir('Liberar esta chave?',`${n} vai poder ${SENS[k]}. Vale para todos os usuários dessa função.`,'Liberar',false,false,faz);else faz()};
+$('padrao').onclick=()=>{const g=f,n=FN[g],a={...S.k[n]};abrir('Voltar ao combinado?',`Todas as chaves de ${n} voltam a ficar como na planilha de permissões.`,'Voltar',false,false,()=>mudar(`${n}: chaves voltaram ao combinado`,b=>b.set(ck(n),padrao(g)),b=>b.set(ck(n),a)))};
+$('novo').onclick=()=>abrir('Novo usuário','Ele recebe no e-mail um link para criar a própria senha.','Criar usuário',true,true,()=>novoUsuario($('func').value,[]));
+$('trocar').onclick=()=>{const a=S.u.filter(u=>u.f=='Gestor'&&u.on),ns=a.map(u=>u.nome).join(' e ');abrir(a.length?'Trocar gestor':'Novo gestor',a.length?`${ns} será bloqueado agora. O novo gestor entra com as mesmas chaves, e clientes, pedidos e histórico continuam na LEMA.`:'O novo gestor entra com as chaves da função Gestor.',a.length?'Bloquear e trocar':'Criar gestor',true,false,()=>novoUsuario('Gestor',a))};
+$('lista').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){b.disabled=true;try{await au.sendPasswordResetEmail(b.dataset.l);aviso('Link enviado para '+b.dataset.l)}catch(x){aviso(erro(x))}b.disabled=false;return}
+ const u=S.u.find(x=>x.id==b.dataset.u),on=b=>b.update(us(u.id),{ativo:true}),of=b=>b.update(us(u.id),{ativo:false});if(!u.on)return mudar(`${u.nome} desbloqueado`,on,of);
+ abrir('Bloquear acesso?',`${u.nome} perde o acesso à base na hora. O que ele já fez continua gravado.`,'Bloquear',false,false,()=>mudar(`${u.nome} bloqueado`,of,on))};
+$('cel').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>7?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d};
+$('frm').onsubmit=async e=>{e.preventDefault();if(!acao||ocup)return;ocup=true;$('ok').disabled=true;try{if(await acao())$('dlg').close();else if($('erro').hidden&&$('campos').hidden)falha('Não foi gravado. '+$('avT').textContent)}finally{ocup=false;$('ok').disabled=false}};
+$('canc').onclick=()=>{if(!ocup)$('dlg').close()};
+$('desf').onclick=()=>{const d=desfaz;desfaz=null;$('av').hidden=true;if(d)d()};
+const rede=()=>$('off').hidden=navigator.onLine;addEventListener('online',rede);addEventListener('offline',rede);rede();
+// Entrada
+const recado=t=>{$('em').textContent=t;$('em').hidden=false};
+$('fe').onsubmit=async e=>{e.preventDefault();$('em').hidden=true;try{await au.signInWithEmailAndPassword($('email').value.trim().toLowerCase(),$('senha').value);$('senha').value=''}catch(x){recado(erro(x))}};
+$('prim').onclick=async()=>{const m=$('email').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m))return recado('Digite o e-mail primeiro.');$('prim').disabled=true;
+ try{if(m==MASTER)await criarLogin(m).catch(x=>{if(x.code!='auth/email-already-in-use')throw x});await au.sendPasswordResetEmail(m).catch(x=>{if(x.code!='auth/user-not-found')throw x});recado('Se esse e-mail estiver cadastrado, o link chega em alguns minutos. Abra o link, crie a senha e volte aqui para entrar.')}catch(x){recado(erro(x))}$('prim').disabled=false};
+$('sair').onclick=async()=>{fim.forEach(x=>x());fim=[];await au.signOut();try{await db.terminate();await db.clearPersistence()}catch(e){}location.reload()};
+const cartao=h=>{$('ini').innerHTML=h;mostra('inicio')};
+const abrirMaster=async()=>{cab('Master','Só você altera as chaves',true);
+ try{const q=await db.collection('chaves').get({source:'server'});const falta=FN.filter(n=>!q.docs.some(d=>d.id==ID(n)));if(falta.length&&!await mudar('Chaves iniciais gravadas conforme a planilha',b=>falta.forEach(n=>b.set(ck(n),padrao(FN.indexOf(n))))))throw{code:'permission-denied'}}catch(e){if(e.code!='unavailable')return cartao('<p>'+esc(erro(e))+'</p>')}
+ mostra('master');const x=e=>aviso(erro(e));
+ fim.push(db.collection('chaves').onSnapshot(q=>{q.forEach(d=>S.k[NM(d.id)]=d.data());desenhar()},x),
+ db.collection('usuarios').onSnapshot(q=>{S.u=q.docs.map(d=>{const u=d.data();return{id:d.id,nome:u.nome,mail:u.email,cel:u.cel,f:NM(u.funcao),on:u.ativo}}).sort((a,b)=>b.on-a.on||a.nome.localeCompare(b.nome));desenhar()},x),
+ db.collection('historico').orderBy('em','desc').limit(100).onSnapshot(q=>{S.log=q.docs.map(d=>{const h=d.data({serverTimestamps:'estimate'});return{x:h.oque,n:h.nome,t:h.em.toDate().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}});desenhar()},x))};
+const abrirPessoa=u=>{let k=null,eu=null,p=null;const ver=()=>{if(!eu)return;cab(eu.nome,NM(eu.funcao),true);if(!eu.ativo)return cartao('<h2>Acesso bloqueado</h2><p>Fale com o Leonardo para liberar o seu acesso.</p>');if(!k)return;
+  const ms=[...new Set(P.filter(p=>p[4]!='M'&&(k[p[0]]||'N')!='N').map(p=>p[1]))];cartao(`<h2>Bem-vindo</h2><p>Seu acesso está funcionando. Estas são as partes liberadas para você:</p><ul class="lst">${ms.map(m=>`<li>${m}</li>`).join('')||'<li>Nenhuma por enquanto</li>'}</ul><p class="soft">Elas serão ligadas aqui uma por vez. Até lá, continue nos programas de hoje.</p>`)};
+ const sem=()=>{cab('Sem cadastro','',true);cartao('<p>Este e-mail não está liberado no sistema. Fale com o Leonardo.</p>')};
+ fim.push(us(u.uid).onSnapshot(d=>{if(!d.exists)return sem();eu=d.data();if(p){p();p=null}if(eu.ativo){k=null;p=db.doc('chaves/'+eu.funcao).onSnapshot(c=>{k=c.data()||{};ver()},()=>{})}ver()},sem),()=>p&&p())};
+au.onAuthStateChanged(async u=>{fim.forEach(x=>x());fim=[];if(!u){cab('Entrar','Sistema da LEMA',false);return mostra('entrar')}
+ if(u.email==MASTER){await u.reload().catch(()=>{});u=au.currentUser;if(!u.emailVerified){cab('Confirmar e-mail','',true);cartao('<p>Falta confirmar que este e-mail é seu.</p><button id="conf">Enviar confirmação</button><p class="soft">Depois de abrir o link, saia e entre de novo.</p>');$('conf').onclick=async()=>{try{await u.sendEmailVerification();aviso('Confirmação enviada')}catch(e){aviso(erro(e))}};return}await u.getIdToken(true).catch(()=>{});return abrirMaster()}
+ abrirPessoa(u)});
+}
+</script>
+</body>
+</html>
