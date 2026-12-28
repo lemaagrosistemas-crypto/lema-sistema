@@ -83,7 +83,7 @@ dialog .bar{margin:4px 0 0}#erro{background:#b3261e;padding:8px 12px;border-radi
 </div></main>
 <div id="av" role="status" hidden><span id="avT"></span><button id="desf">Desfazer</button></div>
 <dialog id="dlg" aria-labelledby="dT"><form id="frm" novalidate><h2 id="dT"></h2><p id="dP"></p>
-<div id="campos" style="display:grid;gap:14px"><label>Nome<input id="nome" autocomplete="off"></label><label>E-mail<input id="mail" type="email" autocomplete="off" autocapitalize="none"></label><label>Celular<input id="cel" inputmode="numeric" autocomplete="off" placeholder="(62) 99999-9999"></label><label id="lf">Função<select id="func"></select></label></div>
+<div id="campos" style="display:grid;gap:14px"><label>Nome<input id="nome" autocomplete="off"></label><label>E-mail<input id="mail" type="email" autocomplete="off" autocapitalize="none"></label><label>Celular<input id="cel" inputmode="numeric" autocomplete="off" placeholder="(62) 99999-9999"></label><label id="lsen">Senha (mínimo 6 letras ou números)<input id="nsen" autocomplete="off" autocapitalize="none" spellcheck="false" style="text-transform:none" placeholder="Senha que você vai passar para a pessoa"></label><label id="lf">Função<select id="func"></select></label></div>
 <p id="erro" role="alert" hidden></p><div class="bar"><button id="ok"></button><button type="button" class="sec" id="canc">Cancelar</button></div></form></dialog>
 <script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
 <script src="vendas.js?v=1"></script>
@@ -137,7 +137,7 @@ firebase.initializeApp(CFG);const au=firebase.auth(),db=firebase.firestore(),FV=
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const padrao=i=>Object.fromEntries(P.filter(p=>p[4]!='M').map(p=>[p[0],p[4][i]]));
 let S={k:{},u:[],log:[]},f=5,tab='chaves',desfaz=null,acao=null,tm,fim=[],ocup=false;
-const ERR={'auth/invalid-email':'Confira o e-mail digitado.','auth/invalid-credential':'E-mail ou senha não conferem.','auth/wrong-password':'E-mail ou senha não conferem.','auth/user-not-found':'E-mail ou senha não conferem.','auth/missing-password':'Digite a senha.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet. Tente de novo quando o sinal voltar.','auth/email-already-in-use':'Esse e-mail já tem cadastro no sistema.','permission-denied':'A base não autorizou esta ação.','unavailable':'Sem internet. Tente de novo quando o sinal voltar.'};
+const ERR={'auth/weak-password':'A senha precisa ter pelo menos 6 letras ou números.','auth/invalid-email':'Confira o e-mail digitado.','auth/invalid-credential':'E-mail ou senha não conferem.','auth/wrong-password':'E-mail ou senha não conferem.','auth/user-not-found':'E-mail ou senha não conferem.','auth/missing-password':'Digite a senha.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet. Tente de novo quando o sinal voltar.','auth/email-already-in-use':'Esse e-mail já tem cadastro no sistema.','permission-denied':'A base não autorizou esta ação.','unavailable':'Sem internet. Tente de novo quando o sinal voltar.'};
 const erro=e=>ERR[e.code]||'Não deu certo. Tente de novo. ('+(e.code||e.message)+')';
 const aviso=(t,d)=>{desfaz=d||null;$('avT').textContent=t;$('desf').hidden=!d;$('av').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('av').hidden=true,9000)};
 // Grava a mudança e o histórico juntos: ou vão os dois, ou nenhum.
@@ -146,7 +146,7 @@ const mudar=async(txt,ops,volta)=>{if(!navigator.onLine)return aviso(ERR.unavail
 const ck=n=>db.doc('chaves/'+ID(n)),us=id=>db.doc('usuarios/'+id);
 const senhaTemp=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(36)).join('')+'aA1!';
 // Cria o login numa conexão separada, para não derrubar a sessão do Master.
-const criarLogin=async mail=>{const a=firebase.initializeApp(CFG,'novo'+Date.now());try{const c=await a.auth().createUserWithEmailAndPassword(mail,senhaTemp());await a.auth().signOut();return c.user.uid}finally{a.delete()}};
+const criarLogin=async(mail,sen)=>{const a=firebase.initializeApp(CFG,'novo'+Date.now());try{const c=await a.auth().createUserWithEmailAndPassword(mail,sen||senhaTemp());await a.auth().signOut();return c.user.uid}finally{a.delete()}};
 const mostra=q=>['espera','entrar','inicio','master','vendas'].forEach(x=>$(x).hidden=x!=q);
 const cab=(t,s,sair)=>{$('tit').textContent=t;$('sub').textContent=s;$('sair').hidden=!sair;$('nv').hidden=t!='Master'};
 Object.assign(window.LEMA,{db,FV,aviso:t=>aviso(t),erro,esc});
@@ -166,13 +166,13 @@ const desenhar=()=>{
  $('lista').innerHTML='<div class="u"><h3>LEONARDO</h3><span class="tag">Master</span><span class="soft">Ninguém bloqueia nem altera este acesso.</span></div>'+S.u.map(u=>`<div class="u${u.on?'':' bl'}"><h3>${esc(u.nome)}</h3><span class="tag">${u.on?esc(u.f):esc(u.f)+' bloqueado'}</span><span class="soft">${esc(u.cel)}<br>${esc(u.mail)}</span><button data-u="${esc(u.id)}"${u.on?'':' class="sec"'}>${u.on?'Bloquear acesso':'Desbloquear'}</button>${u.on?`<button class="sec" data-l="${esc(u.mail)}">Enviar link de senha</button>`:''}</div>`).join('');
  $('log').innerHTML=S.log.map(l=>`<li><b>${esc(l.x)}</b><br><span class="soft">${esc(l.t)}, por ${esc(l.n)}</span></li>`).join('')||'<li>Nada mudou ainda. Cada chave, bloqueio ou troca que você fizer aparece aqui, com data e hora.</li>';
 };
-const abrir=(t,p,ok,campos,comFn,fn)=>{$('dT').textContent=t;$('dP').textContent=p;$('dP').hidden=!p;$('ok').textContent=ok;$('campos').hidden=!campos;$('lf').hidden=!comFn;['nome','cel','mail'].forEach(i=>$(i).value='');$('erro').hidden=true;acao=fn;$('dlg').showModal()};
+const abrir=(t,p,ok,campos,comFn,fn)=>{$('dT').textContent=t;$('dP').textContent=p;$('dP').hidden=!p;$('ok').textContent=ok;$('campos').hidden=!campos;$('lf').hidden=!comFn;['nome','cel','mail','nsen'].forEach(i=>$(i).value='');$('erro').hidden=true;acao=fn;$('dlg').showModal()};
 const falha=t=>{$('erro').textContent=t;$('erro').hidden=false};
-const lerForm=()=>{const n=$('nome').value.trim().toUpperCase(),m=$('mail').value.trim().toLowerCase(),c=$('cel').value,e=!n?'Digite o nome.':!/^\S+@\S+\.\S+$/.test(m)?'Digite um e-mail válido.':m==MASTER?'Esse e-mail é do Master. Use outro.':c.replace(/\D/g,'').length<11?'Digite o celular completo, com DDD.':S.u.some(u=>u.mail==m)?'Esse e-mail já está na lista de usuários.':'';if(e){falha(e);return null}return{nome:n,email:m,cel:c}};
-const novoUsuario=async(fu,bloquear)=>{const d=lerForm();if(!d)return;if(!navigator.onLine)return falha(ERR.unavailable);let id;try{id=await criarLogin(d.email)}catch(e){return falha(erro(e))}
+const lerForm=()=>{const n=$('nome').value.trim().toUpperCase(),m=$('mail').value.trim().toLowerCase(),c=$('cel').value,e=!n?'Digite o nome.':!/^\S+@\S+\.\S+$/.test(m)?'Digite um e-mail válido.':m==MASTER?'Esse e-mail é do Master. Use outro.':c.replace(/\D/g,'').length<11?'Digite o celular completo, com DDD.':S.u.some(u=>u.mail==m&&u.on)?'Esse e-mail já é de um usuário ativo. Bloqueie o antigo primeiro.':$('nsen').value.length<6?'Digite uma senha com pelo menos 6 letras ou números.':'';if(e){falha(e);return null}return{nome:n,email:m,cel:c}};
+const novoUsuario=async(fu,bloquear)=>{const d=lerForm();if(!d)return;if(!navigator.onLine)return falha(ERR.unavailable);let id;try{id=await criarLogin(d.email,$('nsen').value)}catch(e){return falha(erro(e))}
  const ok=await mudar(bloquear.length?`Gestor trocado: ${bloquear.map(u=>u.nome).join(' e ')} bloqueado, ${d.nome} no lugar`:`${d.nome} criado como ${fu}`,b=>{bloquear.forEach(u=>b.update(us(u.id),{ativo:false}));b.set(us(id),{...d,funcao:ID(fu),ativo:true,criadoEm:FV.serverTimestamp()})});
  if(!ok)return falha('O login foi criado, mas o cadastro não foi gravado. Me avise antes de tentar de novo.');
- try{await au.sendPasswordResetEmail(d.email);aviso(`${d.nome} criado. O link para criar a senha foi para ${d.email}`)}catch(e){aviso(`${d.nome} criado, mas o link não saiu. Toque em Enviar link de senha.`)}return true};
+ aviso(`${d.nome} criado. Passe para ele o e-mail ${d.email} e a senha que você digitou.`);return true};
 $('func').innerHTML=FN.map(n=>`<option>${n}</option>`).join('');
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='irV'){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x==b));mostra('vendas');return LEMA.vendas.abrir({...todas,uid:au.currentUser.uid,nome:'LEONARDO'})}mostra('master');$('irV').setAttribute('aria-pressed',false);tab=b.dataset.tab;desenhar()};
 $('fn').onclick=e=>{const b=e.target.closest('button');if(b){f=+b.dataset.f;desenhar();$('fn').children[f].focus()}};
@@ -180,7 +180,7 @@ $('mods').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v}
  const faz=()=>mudar(`${n}: "${p[2]}" mudou de ${TX[a]} para ${TX[v]}`,b=>b.update(ck(n),{[k]:v}),b=>b.update(ck(n),{[k]:a}));
  if(v=='S'&&SENS[k]&&n!='Gestor')abrir('Liberar esta chave?',`${n} vai poder ${SENS[k]}. Vale para todos os usuários dessa função.`,'Liberar',false,false,faz);else faz()};
 $('padrao').onclick=()=>{const g=f,n=FN[g],a={...S.k[n]};abrir('Voltar ao combinado?',`Todas as chaves de ${n} voltam a ficar como na planilha de permissões.`,'Voltar',false,false,()=>mudar(`${n}: chaves voltaram ao combinado`,b=>b.set(ck(n),padrao(g)),b=>b.set(ck(n),a)))};
-$('novo').onclick=()=>abrir('Novo usuário','Ele recebe no e-mail um link para criar a própria senha.','Criar usuário',true,true,()=>novoUsuario($('func').value,[]));
+$('novo').onclick=()=>abrir('Novo usuário','Você cria a senha aqui e passa para a pessoa junto com o e-mail.','Criar usuário',true,true,()=>novoUsuario($('func').value,[]));
 $('trocar').onclick=()=>{const a=S.u.filter(u=>u.f=='Gestor'&&u.on),ns=a.map(u=>u.nome).join(' e ');abrir(a.length?'Trocar gestor':'Novo gestor',a.length?`${ns} será bloqueado agora. O novo gestor entra com as mesmas chaves, e clientes, pedidos e histórico continuam na LEMA.`:'O novo gestor entra com as chaves da função Gestor.',a.length?'Bloquear e trocar':'Criar gestor',true,false,()=>novoUsuario('Gestor',a))};
 $('lista').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){b.disabled=true;try{await au.sendPasswordResetEmail(b.dataset.l);aviso('Link enviado para '+b.dataset.l)}catch(x){aviso(erro(x))}b.disabled=false;return}
  const u=S.u.find(x=>x.id==b.dataset.u),on=b=>b.update(us(u.id),{ativo:true}),of=b=>b.update(us(u.id),{ativo:false});if(!u.on)return mudar(`${u.nome} desbloqueado`,on,of);
